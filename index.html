@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neon Runner — Endless Runner en Phaser.js | Arquitectura Cloud &amp; DevOps</title>
+  <meta name="description" content="Explora Neon Runner: videojuego endless runner con estética synthwave y neón, desarrollado en Phaser.js, contenedorizado con Docker, desplegado en Render.com con Supabase y respaldos automatizados en GitHub Actions.">
+  <meta name="theme-color" content="#05060b">
+  <meta property="og:title" content="Neon Runner — Endless Runner &amp; Arquitectura Cloud-Native">
+  <meta property="og:description" content="Corre a máxima velocidad en una ciudad de neón. Proyecto interactivo en Phaser.js, Docker, Supabase y GitHub Actions.">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #05060b;
+      --bg-surface: #0b0f1c;
+      --bg-surface-elevated: rgba(16, 22, 42, 0.72);
+      --border-subtle: rgba(0, 240, 255, 0.18);
+      --border-strong: rgba(0, 240, 255, 0.48);
+
+      --neon-cyan: #00f0ff;
+      --neon-magenta: #ff2a85;
+      --neon-purple: #9d4edd;
+      --neon-lime: #39ff14;
+
+      --text-primary: #f2f7ff;
+      --text-secondary: #a8b5cf;
+      --text-muted: #7a88a6;
+
+      --font-display: 'Orbitron', 'Segoe UI', system-ui, sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-pill: 999px;
+
+      --space-1: 0.5rem;
+      --space-2: 1rem;
+      --space-3: 1.5rem;
+      --space-4: 2rem;
+      --space-5: 3rem;
+      --space-6: 4.5rem;
+
+      --container-max: 1160px;
+      --shadow-cyan: 0 0 24px rgba(0, 240, 255, 0.25);
+      --shadow-magenta: 0 0 24px rgba(255, 42, 133, 0.28);
+      --transition-fast: 180ms ease;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(0, 240, 255, 0.12), transparent 36%),
+        radial-gradient(circle at 85% 18%, rgba(255, 42, 133, 0.12), transparent 38%),
+        radial-gradient(circle at 50% 85%, rgba(157, 78, 221, 0.10), transparent 45%),
+        var(--bg-base);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img, svg {
+      display: block;
+      max-width: 100%;
+    }
+
+    button, input {
+      font: inherit;
+      color: inherit;
+    }
+
+    .container {
+      width: min(100% - 2rem, var(--container-max));
+      margin-inline: auto;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      z-index: 1000;
+      background: var(--neon-cyan);
+      color: var(--bg-base);
+      padding: 0.75rem 1.25rem;
+      font-weight: 700;
+      border-radius: 0 0 var(--radius-sm) 0;
+    }
+
+    .skip-link:focus {
+      left: 0;
+      outline: 3px solid var(--text-primary);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--neon-cyan);
+      outline-offset: 3px;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(5, 6, 11, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      min-height: 72px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--neon-cyan), var(--neon-magenta));
+      display: grid;
+      place-items: center;
+      box-shadow: var(--shadow-cyan);
+      flex-shrink: 0;
+    }
+
+    .brand span.accent {
+      color: var(--neon-cyan);
+    }
+
+    .nav-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface-elevated);
+      cursor: pointer;
+      transition: border-color var(--transition-fast), background-color var(--transition-fast);
+    }
+
+    .nav-toggle:hover {
+      border-color: var(--neon-cyan);
+    }
+
+    .main-nav {
+      display: none;
+      position: absolute;
+      top: 72px;
+      left: 0;
+      right: 0;
+      background: rgba(7, 10, 20, 0.98);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: var(--space-3) var(--space-2);
+    }
+
+    .main-nav.is-open {
+      display: block;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .nav-link {
+      display: inline-block;
+      padding: 0.4rem 0;
+      color: var(--text-secondary);
+      font-weight: 500;
+      transition: color var(--transition-fast);
+    }
+
+    .nav-link:hover {
+      color: var(--neon-cyan);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: 44px;
+      padding: 0.65rem 1.35rem;
+      border-radius: var(--radius-pill);
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast);
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--neon-cyan), #00b8d4);
+      color: #030712;
+      box-shadow: var(--shadow-cyan);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 0 32px rgba(0, 240, 255, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: rgba(16, 22, 42, 0.72);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--neon-magenta);
+      box-shadow: var(--shadow-magenta);
+      color: #fff;
+    }
+
+    .btn-sm {
+      min-height: 38px;
+      padding: 0.45rem 1rem;
+      font-size: 0.875rem;
+    }
+
+    /* Hero */
+    .hero {
+      padding-block: var(--space-5) var(--space-6);
+      position: relative;
+    }
+
+    .hero-grid {
+      display: grid;
+      gap: var(--space-4);
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--neon-cyan);
+      background: rgba(0, 240, 255, 0.09);
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      padding: 0.35rem 0.85rem;
+      border-radius: var(--radius-pill);
+      margin-bottom: var(--space-2);
+    }
+
+    .eyebrow-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--neon-lime);
+      box-shadow: 0 0 10px var(--neon-lime);
+    }
+
+    h1, h2, h3 {
+      font-family: var(--font-display);
+      line-height: 1.18;
+      letter-spacing: 0.02em;
+    }
+
+    .hero-title {
+      font-size: clamp(2rem, 5vw, 3.35rem);
+      font-weight: 800;
+      margin-bottom: var(--space-2);
+    }
+
+    .text-gradient {
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-magenta));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-desc {
+      font-size: clamp(1rem, 1.8vw, 1.125rem);
+      color: var(--text-secondary);
+      max-width: 56ch;
+      margin-bottom: var(--space-3);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      margin-bottom: var(--space-3);
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .hero-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .hero-visual {
+      position: relative;
+      border-radius: var(--radius-lg);
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.55), rgba(255, 42, 133, 0.45), rgba(157, 78, 221, 0.4));
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), 0 0 40px rgba(0, 240, 255, 0.14);
+    }
+
+    .hero-visual-inner {
+      border-radius: calc(var(--radius-lg) - 1px);
+      overflow: hidden;
+      background: #070914;
+      position: relative;
+    }
+
+    .hero-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Sections */
+    .section {
+      padding-block: var(--space-6);
+    }
+
+    .section-header {
+      max-width: 660px;
+      margin-bottom: var(--space-4);
+    }
+
+    .section-kicker {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--neon-magenta);
+      margin-bottom: 0.4rem;
+    }
+
+    .section-title {
+      font-size: clamp(1.5rem, 3vw, 2.25rem);
+      margin-bottom: 0.75rem;
+    }
+
+    .section-subtitle {
+      color: var(--text-secondary);
+      font-size: 1rem;
+    }
+
+    /* Feature Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-3);
+    }
+
+    .card {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: var(--space-3);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-strong);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4), 0 0 22px rgba(0, 240, 255, 0.12);
+    }
+
+    .card-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      margin-bottom: var(--space-2);
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      color: var(--neon-cyan);
+    }
+
+    .card-icon.magenta {
+      background: rgba(255, 42, 133, 0.1);
+      border-color: rgba(255, 42, 133, 0.28);
+      color: var(--neon-magenta);
+    }
+
+    .card-icon.purple {
+      background: rgba(157, 78, 221, 0.14);
+      border-color: rgba(157, 78, 221, 0.35);
+      color: #c77dff;
+    }
+
+    .card h3 {
+      font-size: 1.05rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .card p {
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+    }
+
+    /* Architecture Pipeline */
+    .pipeline {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-2);
+      margin-top: var(--space-3);
+    }
+
+    .pipeline-step {
+      position: relative;
+      background: rgba(11, 15, 28, 0.9);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: var(--space-3);
+    }
+
+    .step-badge {
+      display: inline-block;
+      font-family: var(--font-display);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--neon-cyan);
+      margin-bottom: 0.45rem;
+    }
+
+    .pipeline-step h3 {
+      font-size: 1rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .pipeline-step p {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .code-tag {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      color: #8ef9ff;
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.22);
+      border-radius: 6px;
+      padding: 0.1rem 0.4rem;
+    }
+
+    /* Stats / OS Matrix */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-2);
+      margin-top: var(--space-4);
+    }
+
+    .stat-box {
+      background: rgba(11, 15, 28, 0.75);
+      border: 1px solid rgba(255, 42, 133, 0.22);
+      border-radius: var(--radius-md);
+      padding: var(--space-2);
+      text-align: center;
+    }
+
+    .stat-value {
+      font-family: var(--font-display);
+      font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+      font-weight: 800;
+      color: var(--neon-cyan);
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-top: 0.2rem;
+    }
+
+    /* CTA Section */
+    .cta-panel {
+      background:
+        radial-gradient(circle at 85% 20%, rgba(255, 42, 133, 0.18), transparent 45%),
+        radial-gradient(circle at 15% 80%, rgba(0, 240, 255, 0.16), transparent 45%),
+        rgba(11, 15, 28, 0.92);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4);
+      display: grid;
+      gap: var(--space-3);
+      align-items: center;
+    }
+
+    .cta-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .input-field {
+      width: 100%;
+      min-height: 46px;
+      padding: 0.7rem 1rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: rgba(5, 6, 11, 0.85);
+      color: var(--text-primary);
+      transition: border-color var(--transition-fast);
+    }
+
+    .input-field:focus {
+      border-color: var(--neon-cyan);
+      outline: none;
+    }
+
+    .form-feedback {
+      font-size: 0.875rem;
+      min-height: 1.25rem;
+      color: var(--neon-lime);
+    }
+
+    .form-feedback.is-error {
+      color: #ff6b9d;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border-subtle);
+      padding-block: var(--space-4);
+      margin-top: var(--space-5);
+      background: rgba(4, 5, 9, 0.9);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      justify-content: space-between;
+    }
+
+    .footer-links {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .footer-links a:hover {
+      color: var(--neon-cyan);
+    }
+
+    .footer-copy {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    /* Back to top */
+    .back-to-top {
+      position: fixed;
+      right: 1.25rem;
+      bottom: 1.25rem;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: rgba(11, 15, 28, 0.92);
+      color: var(--neon-cyan);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+      box-shadow: var(--shadow-cyan);
+      z-index: 90;
+    }
+
+    .back-to-top.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    /* Subtle reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 520ms ease, transform 520ms ease;
+    }
+
+    .reveal.is-in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Tablet & Desktop */
+    @media (min-width: 768px) {
+      .nav-toggle {
+        display: none;
+      }
+
+      .main-nav {
+        display: flex;
+        position: static;
+        background: transparent;
+        border: 0;
+        padding: 0;
+        align-items: center;
+        gap: var(--space-3);
+      }
+
+      .nav-list {
+        flex-direction: row;
+        align-items: center;
+        gap: var(--space-3);
+      }
+
+      .hero-grid {
+        grid-template-columns: 1.1fr 0.95fr;
+        gap: var(--space-5);
+      }
+
+      .cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .pipeline {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .stats-strip {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .cta-panel {
+        grid-template-columns: 1.15fr 0.85fr;
+        padding: var(--space-5);
+      }
+
+      .cta-form {
+        flex-direction: row;
+      }
+
+      .footer-inner {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .cards-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .pipeline {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      .reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body id="inicio">
+  <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#inicio" aria-label="Neon Runner, inicio">
+        <span class="brand-badge" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#05060b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </span>
+        <span>NEON <span class="accent">RUNNER</span></span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-label="Abrir menú de navegación" aria-expanded="false" aria-controls="menu-principal">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <nav id="menu-principal" class="main-nav" aria-label="Navegación principal">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="#caracteristicas">Características</a></li>
+          <li><a class="nav-link" href="#arquitectura">Arquitectura</a></li>
+          <li><a class="nav-link" href="#respaldos">Respaldos</a></li>
+          <li><a class="nav-link" href="#comunidad">Comunidad</a></li>
+        </ul>
+        <a class="btn btn-primary btn-sm" href="https://webservices-jlrb.onrender.com" target="_blank" rel="noopener noreferrer">Jugar ahora</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido-principal">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            Phaser.js · Docker · Supabase · GitHub Actions
+          </span>
+          <h1 class="hero-title">
+            Corre a toda velocidad en la <span class="text-gradient">ciudad de neón</span>
+          </h1>
+          <p class="hero-desc">
+            Un <strong>endless runner</strong> rápido y adictivo impulsado por Phaser.js. Más que un videojuego, demuestra una arquitectura moderna con contenedores, base de datos en la nube y respaldos automatizados.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://webservices-jlrb.onrender.com" target="_blank" rel="noopener noreferrer">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <polygon points="6 4 20 12 6 20 6 4"></polygon>
+              </svg>
+              Lanzar juego
+            </a>
+            <a class="btn btn-secondary" href="#arquitectura">Ver arquitectura cloud</a>
+          </div>
+          <div class="hero-meta">
+            <span>✓ Sin instalaciones</span>
+            <span>✓ Ranking global en Supabase</span>
+            <span>✓ Backup diario en GitHub Actions</span>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-visual-inner">
+            <svg class="hero-svg" viewBox="0 0 640 420" role="img" aria-label="Ilustración synthwave de Neon Runner con un corredor de neón avanzando sobre una cuadrícula en perspectiva hacia un sol magenta.">
+              <defs>
+                <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#05060b"/>
+                  <stop offset="55%" stop-color="#140c2b"/>
+                  <stop offset="100%" stop-color="#2b0f3f"/>
+                </linearGradient>
+                <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#ffea00"/>
+                  <stop offset="45%" stop-color="#ff2a85"/>
+                  <stop offset="100%" stop-color="#9d4edd"/>
+                </linearGradient>
+                <linearGradient id="floorGlow" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#ff2a85" stop-opacity="0.35"/>
+                  <stop offset="100%" stop-color="#00f0ff" stop-opacity="0.1"/>
+                </linearGradient>
+                <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="5" result="blur"/>
+                  <feMerge>
+                    <feMergeNode in="blur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+              </defs>
+
+              <rect width="640" height="420" fill="url(#sky)"/>
+
+              <circle cx="80" cy="48" r="1.5" fill="#00f0ff" opacity="0.8"/>
+              <circle cx="165" cy="86" r="1.2" fill="#f2f7ff" opacity="0.7"/>
+              <circle cx="240" cy="36" r="1.8" fill="#ff2a85" opacity="0.7"/>
+              <circle cx="430" cy="52" r="1.5" fill="#f2f7ff" opacity="0.8"/>
+              <circle cx="520" cy="92" r="1.6" fill="#00f0ff" opacity="0.9"/>
+              <circle cx="580" cy="44" r="1.2" fill="#f2f7ff" opacity="0.6"/>
+
+              <circle cx="320" cy="215" r="88" fill="url(#sun)" opacity="0.95"/>
+              <g fill="#190b30">
+                <rect x="220" y="218" width="200" height="6"/>
+                <rect x="220" y="234" width="200" height="9"/>
+                <rect x="220" y="253" width="200" height="12"/>
+              </g>
+
+              <path d="M0 245 L35 245 L35 205 L65 205 L65 225 L95 225 L95 175 L125 175 L125 235 L165 235 L165 190 L195 190 L195 245 L445 245 L445 188 L475 188 L475 230 L515 230 L515 168 L550 168 L550 220 L585 220 L585 198 L640 198 L640 245 Z" fill="#0a0e1d"/>
+
+              <rect x="0" y="245" width="640" height="175" fill="url(#floorGlow)"/>
+              <line x1="0" y1="245" x2="640" y2="245" stroke="#00f0ff" stroke-width="2.5" filter="url(#glow)"/>
+
+              <g stroke="#00f0ff" stroke-width="1.2" opacity="0.55">
+                <line x1="320" y1="245" x2="-40" y2="420"/>
+                <line x1="320" y1="245" x2="100" y2="420"/>
+                <line x1="320" y1="245" x2="220" y2="420"/>
+                <line x1="320" y1="245" x2="320" y2="420"/>
+                <line x1="320" y1="245" x2="420" y2="420"/>
+                <line x1="320" y1="245" x2="540" y2="420"/>
+                <line x1="320" y1="245" x2="680" y2="420"/>
+
+                <line x1="0" y1="262" x2="640" y2="262"/>
+                <line x1="0" y1="286" x2="640" y2="286"/>
+                <line x1="0" y1="318" x2="640" y2="318"/>
+                <line x1="0" y1="360" x2="640" y2="360"/>
+              </g>
+
+              <polygon points="445,332 468,284 491,332" fill="none" stroke="#ff2a85" stroke-width="3" filter="url(#glow)"/>
+              <polygon points="452,332 468,298 484,332" fill="#ff2a85" opacity="0.28"/>
+
+              <g filter="url(#glow)">
+                <circle cx="198" cy="260" r="10" fill="#00f0ff"/>
+                <path d="M196 272 L182 302 L152 316 M182 302 L212 312 L226 336 M192 280 L218 276 M192 280 L166 292" stroke="#00f0ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                <line x1="90" y1="306" x2="150" y2="306" stroke="#ff2a85" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+                <line x1="108" y1="318" x2="164" y2="318" stroke="#00f0ff" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="caracteristicas" class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <p class="section-kicker">Experiencia &amp; Tecnología</p>
+          <h2 class="section-title">Diseñado para jugar rápido y escalar limpio</h2>
+          <p class="section-subtitle">
+            Cada capa del proyecto combina fluidez en el navegador con prácticas reales de ingeniería de sistemas operativos y despliegue continuo.
+          </p>
+        </div>
+
+        <div class="cards-grid">
+          <article class="card reveal">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+            </div>
+            <h3>Motor Phaser.js 60 FPS</h3>
+            <p>Controles inmediatos, detección precisa de colisiones y estética neón optimizada para responder sin latencia en escritorio y móvil.</p>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-icon magenta" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+              </svg>
+            </div>
+            <h3>Ranking en Supabase</h3>
+            <p>Tabla de puntuaciones persistente sobre PostgreSQL gestionado con políticas Row Level Security y acceso seguro vía PostgREST.</p>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-icon purple" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+              </svg>
+            </div>
+            <h3>Contenedor nginx:alpine</h3>
+            <p>Empaquetado ligero con Docker que asegura reproducibilidad exacta entre el entorno local de pruebas y la publicación en Render.com.</p>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </div>
+            <h3>Automatización con cron</h3>
+            <p>Respaldos programados en GitHub Actions con disparador periódico (<span class="code-tag">on.schedule</span>) y ejecución manual para pruebas.</p>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-icon magenta" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+            </div>
+            <h3>Seguridad por diseño</h3>
+            <p>Credenciales protegidas en GitHub Secrets, conexión IPv4 mediante Session Pooler con SSL y cero claves sensibles expuestas en el cliente.</p>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-icon purple" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+            </div>
+            <h3>Respaldos verificables</h3>
+            <p>Paquetes <span class="code-tag">.tar.gz</span> que reúnen código fuente y volcado comprimido de PostgreSQL validado con <span class="code-tag">gzip -t</span>.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="arquitectura" class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <p class="section-kicker">Flujo de Sistemas Operativos</p>
+          <h2 class="section-title">De la VM tradicional a servicios cloud automatizados</h2>
+          <p class="section-subtitle">
+            Neon Runner representa cualquier aplicación web moderna: servidor web, base de datos relacional, transferencia de archivos y tareas programadas en un solo pipeline.
+          </p>
+        </div>
+
+        <div id="respaldos" class="pipeline">
+          <article class="pipeline-step reveal">
+            <span class="step-badge">01 · CÓDIGO</span>
+            <h3>GitHub Repository</h3>
+            <p>Control de versiones en la rama <span class="code-tag">main</span> con despliegue continuo y flujo de respaldo integrado.</p>
+          </article>
+
+          <article class="pipeline-step reveal">
+            <span class="step-badge">02 · SERVICIO WEB</span>
+            <h3>Docker + Render.com</h3>
+            <p>Imagen <span class="code-tag">nginx:alpine</span> lista para servir el frontend estático con bajo consumo de recursos.</p>
+          </article>
+
+          <article class="pipeline-step reveal">
+            <span class="step-badge">03 · BASE DE DATOS</span>
+            <h3>Supabase PostgreSQL</h3>
+            <p>Persistencia de puntajes en la nube accesible desde GitHub Actions mediante <strong>Session Pooler</strong> (IPv4).</p>
+          </article>
+
+          <article class="pipeline-step reveal">
+            <span class="step-badge">04 · BACKUP</span>
+            <h3>GitHub Actions</h3>
+            <p>Empaqueta <span class="code-tag">app/</span> y <span class="code-tag">db/*.sql.gz</span> en un artefacto con retención automática y validación de integridad.</p>
+          </article>
+        </div>
+
+        <div class="stats-strip reveal" aria-label="Resumen técnico del proyecto">
+          <div class="stat-box">
+            <div class="stat-value">nginx</div>
+            <div class="stat-label">Servidor HTTP Alpine</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value">5432</div>
+            <div class="stat-label">Puerto Session Pooler</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value">UTC</div>
+            <div class="stat-label">Planificador cron</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value">.tar.gz</div>
+            <div class="stat-label">Paquete App + DB</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="comunidad" class="section">
+      <div class="container">
+        <div class="cta-panel reveal">
+          <div>
+            <p class="section-kicker">Demostración interactiva</p>
+            <h2 class="section-title">¿Listo para superar el récord?</h2>
+            <p class="section-subtitle">
+              Deja tu correo para probar la validación del formulario (modo demostración, sin envío a servidor) o abre directamente la versión desplegada en Render.
+            </p>
+          </div>
+
+          <div>
+            <form id="demo-form" class="cta-form" novalidate>
+              <label for="email-input" class="skip-link">Correo electrónico</label>
+              <input id="email-input" class="input-field" type="email" placeholder="tu-correo@ejemplo.com" autocomplete="email" required>
+              <button class="btn btn-primary" type="submit">Suscribirme</button>
+            </form>
+            <p id="form-feedback" class="form-feedback" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <a class="brand" href="#inicio" aria-label="Neon Runner, volver arriba">
+          <span class="brand-badge" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#05060b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+          </span>
+          <span>NEON <span class="accent">RUNNER</span></span>
+        </a>
+        <p class="footer-copy" style="margin-top: 0.45rem;">© 2026 Neon Runner · Licencia MIT · Proyecto académico de Sistemas Operativos.</p>
+      </div>
+
+      <ul class="footer-links">
+        <li><a href="#caracteristicas">Características</a></li>
+        <li><a href="#arquitectura">Arquitectura</a></li>
+        <li><a href="https://webservices-jlrb.onrender.com" target="_blank" rel="noopener noreferrer">Juego en vivo</a></li>
+        <li><a href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <button id="back-to-top" class="back-to-top" type="button" aria-label="Volver arriba">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="18 15 12 9 6 15"></polyline>
+    </svg>
+  </button>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var toggle = document.querySelector('.nav-toggle');
+      var nav = document.getElementById('menu-principal');
+
+      if (toggle && nav) {
+        toggle.addEventListener('click', function () {
+          var isOpen = nav.classList.toggle('is-open');
+          toggle.setAttribute('aria-expanded', String(isOpen));
+          toggle.setAttribute('aria-label', isOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación');
+        });
+
+        nav.querySelectorAll('a').forEach(function (link) {
+          link.addEventListener('click', function () {
+            nav.classList.remove('is-open');
+            toggle.setAttribute('aria-expanded', 'false');
+            toggle.setAttribute('aria-label', 'Abrir menú de navegación');
+          });
+        });
+      }
+
+      var backToTop = document.getElementById('back-to-top');
+      if (backToTop) {
+        window.addEventListener('scroll', function () {
+          if (window.scrollY > 360) {
+            backToTop.classList.add('is-visible');
+          } else {
+            backToTop.classList.remove('is-visible');
+          }
+        }, { passive: true });
+
+        backToTop.addEventListener('click', function () {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+
+      var revealItems = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window && revealItems.length) {
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-in');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+
+        revealItems.forEach(function (item) {
+          observer.observe(item);
+        });
+      } else {
+        revealItems.forEach(function (item) {
+          item.classList.add('is-in');
+        });
+      }
+
+      var form = document.getElementById('demo-form');
+      var emailInput = document.getElementById('email-input');
+      var feedback = document.getElementById('form-feedback');
+
+      if (form && emailInput && feedback) {
+        form.addEventListener('submit', function (event) {
+          event.preventDefault();
+          var value = emailInput.value.trim();
+          var emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+          if (!emailRegex.test(value)) {
+            feedback.classList.add('is-error');
+            feedback.textContent = 'Ingresa un correo electrónico válido para probar la demostración.';
+            emailInput.focus();
+            return;
+          }
+
+          feedback.classList.remove('is-error');
+          feedback.textContent = 'Validación exitosa (modo demostración): no se enviaron datos a ningún servidor.';
+          form.reset();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
